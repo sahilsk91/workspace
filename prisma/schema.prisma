@@ -1,0 +1,40 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Stores each face / emotion detection run.
+// One row = one analyzed image (upload or webcam snapshot).
+model Detection {
+  id            String   @id @default(cuid())
+  // Dominant emotion predicted by the VLM, e.g. "happy", "sad", "angry".
+  emotion       String
+  // VLM's qualitative confidence label, e.g. "high" / "medium" / "low".
+  confidence    String
+  // JSON-stringified array of all detected faces with their emotion scores.
+  facesJson     String
+  // Plain-English recovery suggestion based on the dominant emotion.
+  suggestion    String
+  // Short list of actionable next-steps (JSON-stringified array).
+  actionItems   String
+  // 'upload' or 'webcam'
+  sourceType    String
+  // Base64-encoded JPEG thumbnail (kept small, max ~400px wide).
+  thumbnail     String
+  // Number of faces detected in this image.
+  faceCount     Int
+  // Free-text VLM description of the scene (used for the detail panel).
+  description   String
+  createdAt     DateTime @default(now())
+
+  @@index([emotion])
+  @@index([sourceType])
+  @@index([createdAt])
+}
